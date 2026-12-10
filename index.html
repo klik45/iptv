@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma TV</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- En-tête : titre + heure -->
+  <header class="entete">
+    <div class="logo">📺 Ma TV</div>
+    <div class="aide">↑ ↓ ← → pour naviguer · OK pour choisir · Retour pour revenir</div>
+    <div class="horloge" id="horloge">--:--</div>
+  </header>
+
+  <!-- Les trois colonnes : Sources | Catégories | Chaînes -->
+  <main class="colonnes">
+    <section class="colonne col-sources">
+      <h2>Listes</h2>
+      <ul id="liste-sources"></ul>
+    </section>
+
+    <section class="colonne col-categories">
+      <h2>Catégories</h2>
+      <ul id="liste-categories"></ul>
+    </section>
+
+    <section class="colonne col-chaines">
+      <h2 id="titre-chaines">Chaînes</h2>
+      <input id="recherche" type="text" placeholder="🔍 Rechercher…" autocomplete="off">
+      <ul id="liste-chaines"></ul>
+      <div id="compteur" class="compteur"></div>
+    </section>
+  </main>
+
+  <!-- Message d'état (chargement, erreur) -->
+  <div id="message" class="message cache"></div>
+
+  <!-- Lecteur vidéo plein écran -->
+  <div id="lecteur" class="lecteur cache">
+    <video id="video" autoplay playsinline></video>
+    <div id="lecteur-etat" class="lecteur-etat cache"></div>
+    <div id="bandeau" class="bandeau cache">
+      <img id="bandeau-logo" alt="">
+      <div>
+        <div id="bandeau-nom" class="bandeau-nom"></div>
+        <div id="bandeau-info" class="bandeau-info"></div>
+      </div>
+      <div class="bandeau-aide">↑ ↓ changer de chaîne · Retour : liste</div>
+    </div>
+  </div>
+
+  <!-- hls.js 1.7.5 : bibliothèque gratuite (licence Apache 2.0) qui permet de lire les flux en direct (.m3u8). Copie locale : pas besoin d internet pour la charger. -->
+  <script src="hls.min.js"></script>
+  <script src="championnats.js"></script>
+  <!-- matchs.js est créé automatiquement (programme des matchs). S il manque, l app fonctionne quand même. -->
+  <script src="matchs.js"></script>
+  <script src="m3u.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
