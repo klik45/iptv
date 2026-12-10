@@ -76,6 +76,9 @@
   // 2 bis. Box MAG : elle possède un objet spécial "gSTB" (son système interne)
   // ------------------------------------------------------------------
   marque('a2');
+  // TV Samsung (système Tizen) : elle lit les flux elle-même avec son lecteur vidéo intégré
+  var estTizen = /Tizen/i.test(navigator.userAgent);
+
   var stb = window.gSTB || null;
   var estMAG = !!stb;
   var macAppareil = '';
@@ -451,7 +454,7 @@
     clearTimeout(minuterieErreur);
     var ch = etat.filtrees[etat.lecture];
     var raison = 'Cette chaîne ne répond pas pour le moment.';
-    if (ch && !estMAG && location.protocol === 'https:' && ch.url.indexOf('http:') === 0) {
+    if (ch && !estMAG && !estTizen && location.protocol === 'https:' && ch.url.indexOf('http:') === 0) {
       raison = 'Cette chaîne utilise une adresse non sécurisée (http) que le navigateur bloque.<br>' +
         'Elle fonctionnera dans l\'app Android TV.';
     } else if (ch && ch.geo) {
@@ -690,6 +693,10 @@
     else if (est(code, 'RETOUR')) {
       e.preventDefault();
       if (etat.colonne > 0) { etat.colonne--; toutDessiner(); }
+      else if (estTizen) {
+        // Tout à gauche, Retour ferme l'app Samsung
+        try { window.tizen.application.getCurrentApplication().exit(); } catch (err) { /* rien */ }
+      }
     }
   });
 
@@ -744,7 +751,7 @@
   if (estMAG) {
     $('appareil').innerHTML = 'MAG ' + echapper(macAppareil);
     var logo = document.querySelector('.logo');
-    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v8 MAG</span>';
+    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v9 MAG</span>';
     champRecherche.setAttribute('placeholder', 'Rechercher...');
   }
 
@@ -760,7 +767,8 @@
   toutDessiner();
 
   // Pour les tests automatiques
-  window.MaTV = { etat: etat, SOURCES: SOURCES, estMAG: estMAG, mac: macAppareil };
+  if (estTizen) $('appareil').innerHTML = 'Samsung';
+  window.MaTV = { etat: etat, SOURCES: SOURCES, estMAG: estMAG, estTizen: estTizen, mac: macAppareil };
   } catch (e) {
     // Affiche l'erreur à l'écran (la MAG ne la montre pas d'elle-même)
     var zone = document.getElementById('etapes');

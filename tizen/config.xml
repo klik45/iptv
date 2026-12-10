@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  config.xml — Carte d'identité de l'application Samsung (Tizen) "Ma TV".
+  L'app est une "coquille" : elle ouvre la version en ligne (klik45.github.io/iptv),
+  donc chaque mise à jour envoyée sur GitHub arrive sur la TV sans réinstaller.
+-->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://klik45.github.io/matv" version="1.0.0" viewmodes="maximized">
+  <tizen:application id="MaTVklik45.MaTV" package="MaTVklik45" required_version="3.0"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+  <icon src="icon.png"/>
+  <name>Ma TV</name>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                 encryption="disable" install-location="auto" hwkey-event="enable"/>
+  <access origin="*" subdomains="true"/>
+  <tizen:allow-navigation>*</tizen:allow-navigation>
+</widget>
