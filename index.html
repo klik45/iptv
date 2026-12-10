@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ma TV</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script>
     // Affiche à l'écran toute erreur du programme (utile sur les box sans outils de diagnostic)
     window.onerror = function (message, fichier, ligne) {
@@ -25,10 +25,20 @@
 
   <!-- En-tête : titre + heure -->
   <header class="entete ligne">
-    <div class="logo">Ma TV <span style="font-size:0.9rem;color:#8b949e">v4</span></div>
+    <div class="logo">Ma TV <span style="font-size:0.9rem;color:#8b949e">v5</span></div>
     <div class="aide">↑ ↓ ← → pour naviguer · OK pour choisir · Retour pour revenir</div>
     <div class="horloge"><span class="appareil" id="appareil"></span><span id="horloge">--:--</span></div>
   </header>
+
+  <script>
+    // Diagnostic : montre à l'écran chaque étape du chargement
+    function etape(nom) {
+      var el = document.getElementById('etapes');
+      if (el) el.innerHTML += ' > ' + nom;
+    }
+  </script>
+  <div id="etapes" style="position:absolute;left:2rem;top:3.2rem;font-size:0.8rem;color:#e3b341;z-index:50">demarrage</div>
+  <script>etape('JS');</script>
 
   <!-- Les trois colonnes : Sources | Catégories | Chaînes -->
   <main class="colonnes">
@@ -68,11 +78,19 @@
   </div>
 
   <!-- hls.js 1.7.5 : bibliothèque gratuite (licence Apache 2.0) qui permet de lire les flux en direct (.m3u8). Copie locale : pas besoin d internet pour la charger. -->
-  <script src="hls.min.js?v=4"></script>
-  <script src="championnats.js?v=4"></script>
+  <script>
+    // hls.js ne sert pas sur la MAG (elle a son propre lecteur) : on ne le charge que sur les autres appareils
+    if (!window.gSTB) document.write('<script src="hls.min.js?v=5"><\/script>');
+    else etape('MAG detectee');
+  </script>
+  <script src="championnats.js?v=5"></script>
+  <script>etape('championnats');</script>
   <!-- matchs.js est créé automatiquement (programme des matchs). S il manque, l app fonctionne quand même. -->
-  <script src="matchs.js?v=4"></script>
-  <script src="m3u.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="matchs.js?v=5"></script>
+  <script>etape('matchs');</script>
+  <script src="m3u.js?v=5"></script>
+  <script>etape('m3u');</script>
+  <script src="app.js?v=5"></script>
+  <script>etape('app');</script>
 </body>
 </html>

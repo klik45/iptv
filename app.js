@@ -678,6 +678,7 @@
     var h = d.getHours(), m = d.getMinutes();
     $('horloge').innerHTML = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
+  if (window.etape) window.etape('demarrage app');
   majHorloge();
   setInterval(majHorloge, 20000);
 
@@ -686,7 +687,7 @@
   if (estMAG) {
     $('appareil').innerHTML = 'MAG ' + echapper(macAppareil);
     var logo = document.querySelector('.logo');
-    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v4 MAG</span>';
+    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v5 MAG</span>';
     champRecherche.setAttribute('placeholder', 'Rechercher...');
   }
 
