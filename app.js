@@ -416,6 +416,8 @@
   function arreterFlux() {
     clearTimeout(minuterieErreur);
     if (estMAG) {
+      clearTimeout(minuterieEssai);
+      essaisMAG = [];
       try { stb.Stop(); } catch (e) { /* rien */ }
       return;
     }
@@ -478,7 +480,11 @@
         document.documentElement.className += ' mag-lecture';
       }
       try { stb.SetPIG(1, 0, 0, 0); } catch (e) { /* plein écran */ }
-      try { stb.Play('auto ' + ch.url); } catch (e) { signalerErreur(); }
+      clearTimeout(minuterieErreur);
+      // La MAG essaie plusieurs façons de lire le flux, l'une après l'autre
+      essaisMAG = preparerEssaisMAG(ch.url);
+      essaiMAG = 0;
+      essaiSuivantMAG();
       return;
     }
 
@@ -505,11 +511,49 @@
   }
 
   // Messages envoyés par le lecteur de la MAG : 4 = la vidéo démarre, 5 = erreur, 1 = fin du flux
+  // ---- Lecture sur MAG : plusieurs essais avant d'abandonner ----
+  // "auto" et "ffmpeg" sont deux moteurs de lecture de la MAG.
+  // Les vieilles MAG gèrent mal certaines adresses sécurisées (https) : on retente alors en http.
+  var essaisMAG = [];
+  var essaiMAG = 0;
+  var minuterieEssai = null;
+  var dernierLancement = 0;
+
+  function preparerEssaisMAG(url) {
+    var liste = ['auto ' + url, 'ffmpeg ' + url];
+    if (url.indexOf('https://') === 0) {
+      var enHttp = 'http://' + url.substring(8);
+      liste.push('ffmpeg ' + enHttp);
+      liste.push('auto ' + enHttp);
+    }
+    return liste;
+  }
+
+  function essaiSuivantMAG() {
+    clearTimeout(minuterieEssai);
+    if (etat.lecture < 0) return;
+    if (essaiMAG >= essaisMAG.length) { signalerErreur(); return; }
+    var commande = essaisMAG[essaiMAG];
+    essaiMAG++;
+    var ch = etat.filtrees[etat.lecture];
+    afficherEtatLecteur('Chargement de ' + echapper(ch ? ch.nom : '') + '…' +
+      '<br><small>essai ' + essaiMAG + ' sur ' + essaisMAG.length + '</small>');
+    try { stb.Stop(); } catch (e) { /* rien */ }
+    dernierLancement = new Date().getTime();
+    try { stb.Play(commande); } catch (e) { essaiSuivantMAG(); return; }
+    // Sans réponse après 9 secondes : essai suivant
+    minuterieEssai = setTimeout(essaiSuivantMAG, 9000);
+  }
+
   window.stbEvent = {
     onEvent: function (code) {
       code = parseInt(code, 10);
-      if (code === 4) { clearTimeout(minuterieErreur); afficherEtatLecteur(''); }
-      else if ((code === 5 || code === 1) && etat.lecture >= 0) signalerErreur();
+      if (code === 4) { clearTimeout(minuterieErreur); clearTimeout(minuterieEssai); afficherEtatLecteur(''); }
+      else if ((code === 5 || code === 1) && etat.lecture >= 0) {
+        // On ignore les messages dus à l'arrêt de l'essai précédent
+        if (new Date().getTime() - dernierLancement < 800) return;
+        essaiSuivantMAG();
+      }
     },
     event: 0
   };
@@ -700,7 +744,7 @@
   if (estMAG) {
     $('appareil').innerHTML = 'MAG ' + echapper(macAppareil);
     var logo = document.querySelector('.logo');
-    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v7 MAG</span>';
+    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v8 MAG</span>';
     champRecherche.setAttribute('placeholder', 'Rechercher...');
   }
 
