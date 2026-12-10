@@ -499,6 +499,7 @@
   }
 
   function jouer() {
+    if (!video) return;
     var promesse = video.play();
     if (promesse && promesse['catch']) promesse['catch'](function () { /* lecture auto refusée */ });
   }
@@ -513,13 +514,16 @@
     event: 0
   };
 
-  video.addEventListener('playing', function () {
-    clearTimeout(minuterieErreur);
-    afficherEtatLecteur('');
-  });
-  video.addEventListener('error', function () {
-    if (etat.lecture >= 0 && !hls) signalerErreur();
-  });
+  // La MAG 254 ne connaît pas la balise <video> : elle n'existe alors pas (null)
+  if (video) {
+    video.addEventListener('playing', function () {
+      clearTimeout(minuterieErreur);
+      afficherEtatLecteur('');
+    });
+    video.addEventListener('error', function () {
+      if (etat.lecture >= 0 && !hls) signalerErreur();
+    });
+  }
 
   function fermerLecteur() {
     arreterFlux();
@@ -696,7 +700,7 @@
   if (estMAG) {
     $('appareil').innerHTML = 'MAG ' + echapper(macAppareil);
     var logo = document.querySelector('.logo');
-    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v6 MAG</span>';
+    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v7 MAG</span>';
     champRecherche.setAttribute('placeholder', 'Rechercher...');
   }
 
