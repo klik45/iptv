@@ -11,6 +11,9 @@
 */
 
 (function () {
+  function marque(n) { if (window.etape) window.etape(n); }
+  try {
+
 
   // ------------------------------------------------------------------
   // 1. Les listes de chaînes (projet iptv-org, licence domaine public)
@@ -54,6 +57,7 @@
     lecture: -1,             // chaîne en cours de lecture (-1 = aucune)
     chargement: false
   };
+  marque('a1');
   var cache = {};            // listes déjà téléchargées (évite de recharger)
   var hls = null;            // lecteur hls.js
   var minuterieErreur = null;
@@ -71,6 +75,7 @@
   // ------------------------------------------------------------------
   // 2 bis. Box MAG : elle possède un objet spécial "gSTB" (son système interne)
   // ------------------------------------------------------------------
+  marque('a2');
   var stb = window.gSTB || null;
   var estMAG = !!stb;
   var macAppareil = '';
@@ -91,6 +96,7 @@
     var largeur = window.innerWidth || document.documentElement.clientWidth || 1280;
     document.documentElement.style.fontSize = Math.max(9, largeur * 0.0125) + 'px';
   }
+  marque('a3');
   ajusterTaille();
 
   // ------------------------------------------------------------------
@@ -647,6 +653,7 @@
   // ------------------------------------------------------------------
   // 8. Souris (pour le PC) : clic et molette
   // ------------------------------------------------------------------
+  marque('a4');
   function clicSurListe(ul, col) {
     ul.addEventListener('click', function (e) {
       var li = e.target;
@@ -665,6 +672,7 @@
       deplacer(e.deltaY > 0 ? 3 : -3);
     });
   }
+  marque('a5');
   clicSurListe(ulSources, 0);
   clicSurListe(ulCategories, 1);
   clicSurListe(ulChaines, 2);
@@ -678,27 +686,36 @@
     var h = d.getHours(), m = d.getMinutes();
     $('horloge').innerHTML = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
-  if (window.etape) window.etape('demarrage app');
+  marque('demarrage app');
   majHorloge();
   setInterval(majHorloge, 20000);
 
+  marque('a6');
   window.addEventListener('resize', function () { ajusterTaille(); toutDessiner(); });
 
   if (estMAG) {
     $('appareil').innerHTML = 'MAG ' + echapper(macAppareil);
     var logo = document.querySelector('.logo');
-    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v5 MAG</span>';
+    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v6 MAG</span>';
     champRecherche.setAttribute('placeholder', 'Rechercher...');
   }
 
   // Au démarrage : on recharge la dernière liste utilisée (français par défaut)
+  marque('a7');
   var derniere = relire('source');
   var indexDepart = 1; // Français par défaut
   for (var s = 0; s < SOURCES.length; s++) if (SOURCES[s].id === derniere) indexDepart = s;
   etat.colonne = 2;
+  marque('a8');
   chargerSource(indexDepart, relire('categorie'));
+  marque('a9');
   toutDessiner();
 
   // Pour les tests automatiques
   window.MaTV = { etat: etat, SOURCES: SOURCES, estMAG: estMAG, mac: macAppareil };
+  } catch (e) {
+    // Affiche l'erreur à l'écran (la MAG ne la montre pas d'elle-même)
+    var zone = document.getElementById('etapes');
+    if (zone) zone.innerHTML += ' > ERREUR : ' + (e && e.message) + ' (ligne ' + (e && (e.line || e.lineNumber)) + ')';
+  }
 })();
