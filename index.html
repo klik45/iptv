@@ -9,10 +9,10 @@
 <body>
 
   <!-- En-tête : titre + heure -->
-  <header class="entete">
+  <header class="entete ligne">
     <div class="logo">📺 Ma TV</div>
     <div class="aide">↑ ↓ ← → pour naviguer · OK pour choisir · Retour pour revenir</div>
-    <div class="horloge" id="horloge">--:--</div>
+    <div class="horloge"><span class="appareil" id="appareil"></span><span id="horloge">--:--</span></div>
   </header>
 
   <!-- Les trois colonnes : Sources | Catégories | Chaînes -->
@@ -42,9 +42,9 @@
   <div id="lecteur" class="lecteur cache">
     <video id="video" autoplay playsinline></video>
     <div id="lecteur-etat" class="lecteur-etat cache"></div>
-    <div id="bandeau" class="bandeau cache">
+    <div id="bandeau" class="bandeau ligne cache">
       <img id="bandeau-logo" alt="">
-      <div>
+      <div class="bandeau-texte">
         <div id="bandeau-nom" class="bandeau-nom"></div>
         <div id="bandeau-info" class="bandeau-info"></div>
       </div>

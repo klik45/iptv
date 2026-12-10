@@ -69,6 +69,31 @@
   var colonnesHTML = document.querySelectorAll('.colonne');
 
   // ------------------------------------------------------------------
+  // 2 bis. Box MAG : elle possède un objet spécial "gSTB" (son système interne)
+  // ------------------------------------------------------------------
+  var stb = window.gSTB || null;
+  var estMAG = !!stb;
+  var macAppareil = '';
+  if (estMAG) {
+    try { stb.InitPlayer(); } catch (e) { /* rien */ }
+    try { macAppareil = String(stb.GetDeviceMacAddress() || '').toUpperCase(); } catch (e) { /* rien */ }
+    document.documentElement.className += ' mag';
+  }
+
+  // Les vieux navigateurs (MAG) n'affichent pas les émojis : on les retire là-bas
+  function sansEmoji(html) {
+    if (!estMAG) return html;
+    return String(html).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u2B50\u2B55\u23E9-\u23FA\uFE0F\u200D]/g, '');
+  }
+
+  // Taille du texte proportionnelle à la largeur de l'écran (remplace les unités modernes)
+  function ajusterTaille() {
+    var largeur = window.innerWidth || document.documentElement.clientWidth || 1280;
+    document.documentElement.style.fontSize = Math.max(9, largeur * 0.0125) + 'px';
+  }
+  ajusterTaille();
+
+  // ------------------------------------------------------------------
   // 3. Petite mémoire locale (dernière liste et catégorie choisies)
   // ------------------------------------------------------------------
   function memoriser(cle, valeur) {
@@ -89,7 +114,7 @@
   function afficherMessage(texte) {
     var m = $('message');
     if (!texte) { m.className = 'message cache'; return; }
-    m.innerHTML = texte;
+    m.innerHTML = sansEmoji(texte);
     m.className = 'message';
   }
 
@@ -112,7 +137,7 @@
       if (i === choisi) classes.push('choisi');
       html += '<li data-i="' + i + '" class="' + classes.join(' ') + '">' + fabriqueLigne(i) + '</li>';
     }
-    ul.innerHTML = html;
+    ul.innerHTML = sansEmoji(html);
   }
 
   function dessinerSources() {
@@ -384,6 +409,10 @@
   // ------------------------------------------------------------------
   function arreterFlux() {
     clearTimeout(minuterieErreur);
+    if (estMAG) {
+      try { stb.Stop(); } catch (e) { /* rien */ }
+      return;
+    }
     if (hls) { hls.destroy(); hls = null; }
     video.removeAttribute('src');
     try { video.load(); } catch (e) { /* rien */ }
@@ -392,7 +421,7 @@
   function afficherEtatLecteur(texte) {
     var el = $('lecteur-etat');
     if (!texte) { el.className = 'lecteur-etat cache'; return; }
-    el.innerHTML = texte;
+    el.innerHTML = sansEmoji(texte);
     el.className = 'lecteur-etat';
   }
 
@@ -401,20 +430,20 @@
     if (!ch) return;
     $('bandeau-nom').innerHTML = (etat.lecture + 1) + '. ' + echapper(ch.nom);
     $('bandeau-info').innerHTML = echapper(ch.categories.join(' · ')) +
-      (ch.geo ? ' · 🌍 peut être bloquée selon le pays' : '');
+      (ch.geo ? ' · peut être bloquée selon le pays' : '');
     var logo = $('bandeau-logo');
     logo.onerror = function () { logo.style.display = 'none'; };
     if (ch.logo) { logo.style.display = ''; logo.src = ch.logo; } else { logo.style.display = 'none'; }
-    $('bandeau').className = 'bandeau';
+    $('bandeau').className = 'bandeau ligne';
     clearTimeout(minuterieBandeau);
-    minuterieBandeau = setTimeout(function () { $('bandeau').className = 'bandeau cache'; }, 5000);
+    minuterieBandeau = setTimeout(function () { $('bandeau').className = 'bandeau ligne cache'; }, 5000);
   }
 
   function signalerErreur() {
     clearTimeout(minuterieErreur);
     var ch = etat.filtrees[etat.lecture];
     var raison = 'Cette chaîne ne répond pas pour le moment.';
-    if (ch && location.protocol === 'https:' && ch.url.indexOf('http:') === 0) {
+    if (ch && !estMAG && location.protocol === 'https:' && ch.url.indexOf('http:') === 0) {
       raison = 'Cette chaîne utilise une adresse non sécurisée (http) que le navigateur bloque.<br>' +
         'Elle fonctionnera dans l\'app Android TV.';
     } else if (ch && ch.geo) {
@@ -437,6 +466,16 @@
     // Si rien ne démarre après 20 secondes, on prévient
     minuterieErreur = setTimeout(signalerErreur, 20000);
 
+    if (estMAG) {
+      // La MAG lit la vidéo avec son propre lecteur, affiché SOUS la page
+      if (document.documentElement.className.indexOf('mag-lecture') < 0) {
+        document.documentElement.className += ' mag-lecture';
+      }
+      try { stb.SetPIG(1, 0, 0, 0); } catch (e) { /* plein écran */ }
+      try { stb.Play('auto ' + ch.url); } catch (e) { signalerErreur(); }
+      return;
+    }
+
     var estHLS = /\.m3u8/i.test(ch.url);
     if (estHLS && window.Hls && window.Hls.isSupported()) {
       hls = new window.Hls({ maxBufferLength: 20, enableWorker: true });
@@ -458,6 +497,16 @@
     if (promesse && promesse['catch']) promesse['catch'](function () { /* lecture auto refusée */ });
   }
 
+  // Messages envoyés par le lecteur de la MAG : 4 = la vidéo démarre, 5 = erreur, 1 = fin du flux
+  window.stbEvent = {
+    onEvent: function (code) {
+      code = parseInt(code, 10);
+      if (code === 4) { clearTimeout(minuterieErreur); afficherEtatLecteur(''); }
+      else if ((code === 5 || code === 1) && etat.lecture >= 0) signalerErreur();
+    },
+    event: 0
+  };
+
   video.addEventListener('playing', function () {
     clearTimeout(minuterieErreur);
     afficherEtatLecteur('');
@@ -468,8 +517,9 @@
 
   function fermerLecteur() {
     arreterFlux();
+    document.documentElement.className = document.documentElement.className.replace(' mag-lecture', '');
     $('lecteur').className = 'lecteur cache';
-    $('bandeau').className = 'bandeau cache';
+    $('bandeau').className = 'bandeau ligne cache';
     afficherEtatLecteur('');
     etat.colonne = 2;
     toutDessiner();
@@ -631,7 +681,14 @@
   majHorloge();
   setInterval(majHorloge, 20000);
 
-  window.addEventListener('resize', toutDessiner);
+  window.addEventListener('resize', function () { ajusterTaille(); toutDessiner(); });
+
+  if (estMAG) {
+    $('appareil').innerHTML = 'MAG ' + echapper(macAppareil);
+    var logo = document.querySelector('.logo');
+    if (logo) logo.innerHTML = 'Ma TV';
+    champRecherche.setAttribute('placeholder', 'Rechercher...');
+  }
 
   // Au démarrage : on recharge la dernière liste utilisée (français par défaut)
   var derniere = relire('source');
@@ -642,5 +699,5 @@
   toutDessiner();
 
   // Pour les tests automatiques
-  window.MaTV = { etat: etat, SOURCES: SOURCES };
+  window.MaTV = { etat: etat, SOURCES: SOURCES, estMAG: estMAG, mac: macAppareil };
 })();
