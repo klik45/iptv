@@ -4,13 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ma TV</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script>
+    // Affiche à l'écran toute erreur du programme (utile sur les box sans outils de diagnostic)
+    window.onerror = function (message, fichier, ligne) {
+      var zone = document.getElementById('erreurs');
+      if (!zone && document.body) {
+        zone = document.createElement('div');
+        zone.id = 'erreurs';
+        zone.style.cssText = 'position:absolute;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#fff;font:20px Arial;padding:10px';
+        document.body.appendChild(zone);
+      }
+      var nom = String(fichier || '').split('/').pop();
+      if (zone) zone.innerHTML += 'ERREUR : ' + message + ' (' + nom + ', ligne ' + ligne + ')<br>';
+      return false;
+    };
+  </script>
 </head>
 <body>
 
   <!-- En-tête : titre + heure -->
   <header class="entete ligne">
-    <div class="logo">📺 Ma TV</div>
+    <div class="logo">Ma TV <span style="font-size:0.9rem;color:#8b949e">v4</span></div>
     <div class="aide">↑ ↓ ← → pour naviguer · OK pour choisir · Retour pour revenir</div>
     <div class="horloge"><span class="appareil" id="appareil"></span><span id="horloge">--:--</span></div>
   </header>
@@ -53,11 +68,11 @@
   </div>
 
   <!-- hls.js 1.7.5 : bibliothèque gratuite (licence Apache 2.0) qui permet de lire les flux en direct (.m3u8). Copie locale : pas besoin d internet pour la charger. -->
-  <script src="hls.min.js"></script>
-  <script src="championnats.js"></script>
+  <script src="hls.min.js?v=4"></script>
+  <script src="championnats.js?v=4"></script>
   <!-- matchs.js est créé automatiquement (programme des matchs). S il manque, l app fonctionne quand même. -->
-  <script src="matchs.js"></script>
-  <script src="m3u.js"></script>
-  <script src="app.js"></script>
+  <script src="matchs.js?v=4"></script>
+  <script src="m3u.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

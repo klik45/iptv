@@ -686,7 +686,7 @@
   if (estMAG) {
     $('appareil').innerHTML = 'MAG ' + echapper(macAppareil);
     var logo = document.querySelector('.logo');
-    if (logo) logo.innerHTML = 'Ma TV';
+    if (logo) logo.innerHTML = 'Ma TV <span style="font-size:0.9rem;color:#8b949e">v4 MAG</span>';
     champRecherche.setAttribute('placeholder', 'Rechercher...');
   }
 
